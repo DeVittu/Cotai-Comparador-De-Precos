@@ -54,9 +54,9 @@ export function HomeClient({
       try {
         setLoadingPromotions(true);
         const response = await fetch("/api/promotions");
-        const data = (await response.json()) as { products: Product[] };
+        const data = (await response.json()) as { products?: Product[] };
         if (mounted) {
-          setPromotions(data.products);
+          setPromotions(Array.isArray(data.products) ? data.products : []);
         }
       } finally {
         if (mounted) {
@@ -173,7 +173,7 @@ export function HomeClient({
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="with-mobile-nav min-h-screen">
       {!promotionsOnly && !compareOnly ? <BrandIntro /> : null}
       {!promotionsOnly && !compareOnly ? <ProductTour enabled={Boolean(user?.profile.completed)} /> : null}
       <Navbar />

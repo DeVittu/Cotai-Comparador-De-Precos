@@ -8,7 +8,7 @@ export default async function OnboardingPage() {
   if (!user) redirect("/login");
 
   return (
-    <div className="min-h-screen pb-24 md:pb-0">
+    <div className="with-mobile-nav min-h-screen">
       <Navbar />
       <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
         <p className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-700">Seu perfil CotaÍ</p>

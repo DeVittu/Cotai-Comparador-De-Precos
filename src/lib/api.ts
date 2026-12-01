@@ -206,20 +206,25 @@ export async function getAllPromotions() {
     return demoProducts.filter((product) => product.available && product.promotion);
   }
 
-  const promotions = await db.promotion.findMany({
-    where: {
-      active: true,
-      product: { available: true },
-    },
-    orderBy: [{ discountPercentage: "desc" }, { updatedAt: "desc" }],
-    take: 24,
-    ...promotionWithRelations,
-  });
+  try {
+    const promotions = await db.promotion.findMany({
+      where: {
+        active: true,
+        product: { available: true },
+      },
+      orderBy: [{ discountPercentage: "desc" }, { updatedAt: "desc" }],
+      take: 24,
+      ...promotionWithRelations,
+    });
 
-  return promotions.flatMap((promotion) => {
-    const mapped = promotionToApiProduct(promotion);
-    return mapped ? [mapped] : [];
-  });
+    return promotions.flatMap((promotion) => {
+      const mapped = promotionToApiProduct(promotion);
+      return mapped ? [mapped] : [];
+    });
+  } catch (error) {
+    console.error("Falling back to demo promotions:", error);
+    return demoProducts.filter((product) => product.available && product.promotion);
+  }
 }
 
 export async function compareQueries(items: Array<{ query: string; quantity: number }>) {
@@ -239,36 +244,44 @@ export async function compareQueries(items: Array<{ query: string; quantity: num
     return result;
   }
 
-  const productsByQuery = await Promise.all(
-    items.map((item) =>
-      fetchProductCandidates(
-        item.query,
-        storeKeys,
-        getPositiveIntegerEnv(
-          "COMPARE_CANDIDATES_PER_ITEM",
-          DEFAULT_COMPARE_CANDIDATES_PER_ITEM,
-          MAX_COMPARE_CANDIDATES_PER_ITEM
-        ),
-        "compare"
+  try {
+    const productsByQuery = await Promise.all(
+      items.map((item) =>
+        fetchProductCandidates(
+          item.query,
+          storeKeys,
+          getPositiveIntegerEnv(
+            "COMPARE_CANDIDATES_PER_ITEM",
+            DEFAULT_COMPARE_CANDIDATES_PER_ITEM,
+            MAX_COMPARE_CANDIDATES_PER_ITEM
+          ),
+          "compare"
+        )
       )
-    )
-  );
-  const products = dedupeProductRows(productsByQuery.flat());
+    );
+    const products = dedupeProductRows(productsByQuery.flat());
 
-  const mappedProducts = products.flatMap((product) => {
-    const mapped = toApiProduct(product);
-    return mapped ? [mapped] : [];
-  });
+    const mappedProducts = products.flatMap((product) => {
+      const mapped = toApiProduct(product);
+      return mapped ? [mapped] : [];
+    });
 
-  const result = compareCartWithProducts(items, mappedProducts);
-  writeCache(compareCache, cacheKey, result, COMPARE_CACHE_TTL_MS);
-  logTiming("cart comparison", startedAt, {
-    items: items.length,
-    source: "database",
-    candidates: products.length,
-    mapped: mappedProducts.length,
-  });
-  return result;
+    const result = compareCartWithProducts(items, mappedProducts);
+    writeCache(compareCache, cacheKey, result, COMPARE_CACHE_TTL_MS);
+    logTiming("cart comparison", startedAt, {
+      items: items.length,
+      source: "database",
+      candidates: products.length,
+      mapped: mappedProducts.length,
+    });
+    return result;
+  } catch (error) {
+    console.error("Falling back to demo comparison:", error);
+    const result = compareCartWithProducts(items, demoProducts);
+    writeCache(compareCache, cacheKey, result, COMPARE_CACHE_TTL_MS);
+    logTiming("cart comparison", startedAt, { items: items.length, source: "demo" });
+    return result;
+  }
 }
 
 function searchDemoProductsPage(

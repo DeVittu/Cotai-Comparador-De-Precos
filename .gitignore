@@ -7,3 +7,5 @@ data/users.json
 .scraper-runs/
 tsconfig.tsbuildinfo
 .DS_Store
+dist/
+*.apk

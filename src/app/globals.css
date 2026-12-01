@@ -68,3 +68,13 @@ textarea {
 @media (prefers-reduced-motion: reduce) {
   .cotai-intro { display: none; }
 }
+
+.with-mobile-nav {
+  padding-bottom: calc(6.75rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 768px) {
+  .with-mobile-nav {
+    padding-bottom: 0;
+  }
+}

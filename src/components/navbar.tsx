@@ -32,7 +32,8 @@ export function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-20 border-b border-black/5 bg-white/85 backdrop-blur-xl">
+    <>
+    <header className="sticky top-0 z-20 border-b border-black/5 bg-white">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-lg shadow-emerald-600/20">
@@ -62,9 +63,10 @@ export function Navbar() {
           <Link href="/login" className="rounded-full bg-slate-950 px-4 py-2.5 text-sm font-semibold text-slate-50 transition hover:bg-slate-800 hover:text-white">Entrar</Link>
         )}
       </div>
-      <nav className="fixed inset-x-3 bottom-3 z-30 grid grid-cols-5 rounded-[22px] border border-white/60 bg-slate-950/95 p-1.5 text-white shadow-2xl backdrop-blur-xl md:hidden">
-        {links.map((link) => { const Icon = link.icon; return <Link key={link.href} href={link.href} className="flex min-w-0 flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[10px] text-slate-300 hover:bg-white/10 hover:text-white"><Icon className="h-4 w-4" /><span className="max-w-full truncate">{link.label}</span></Link>; })}
-      </nav>
     </header>
+    <nav className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 grid grid-cols-5 rounded-[22px] border border-white/10 bg-slate-950 p-1.5 text-white shadow-2xl md:hidden">
+      {links.map((link) => { const Icon = link.icon; return <Link key={link.href} href={link.href} className="flex min-w-0 flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[10px] text-slate-300 hover:bg-white/10 hover:text-white"><Icon className="h-4 w-4" /><span className="max-w-full truncate">{link.label}</span></Link>; })}
+    </nav>
+    </>
   );
 }

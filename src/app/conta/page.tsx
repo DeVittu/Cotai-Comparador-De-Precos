@@ -14,7 +14,7 @@ export default async function AccountPage() {
   const totalSavings = plannings.reduce((sum, item) => sum + calculateReportEconomy(item.result).savings, 0);
 
   return (
-    <div className="min-h-screen pb-24 md:pb-0">
+    <div className="with-mobile-nav min-h-screen">
       <Navbar />
       <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
